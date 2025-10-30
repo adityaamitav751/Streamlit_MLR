@@ -10,15 +10,25 @@ Original file is located at
 # streamlit_app.py
 
 import streamlit as st
-import joblib
 import numpy as np
 
-# Title
+# Safe joblib import
+try:
+    import joblib
+except ImportError:
+    from sklearn.externals import joblib
+
+# App title
 st.title('Starbucks MLR Prediction Model')
 
 # Load model (fixed path)
 model_path = 'Starbucks_MLR.pkl'
-model = joblib.load(model_path)
+
+try:
+    model = joblib.load(model_path)
+except Exception as e:
+    st.error(f"Error loading model: {e}")
+    st.stop()
 
 # Input fields
 amount_prepaid = st.number_input('Amount of Prepaid Card', min_value=0.0, step=0.1)
@@ -28,7 +38,9 @@ income = st.number_input('Income', min_value=0.0, step=100.0)
 
 # Prediction button
 if st.button('Predict'):
-    # Prepare input array
-    input_data = np.array([[amount_prepaid, age, days_per_month, income]])
-    prediction = model.predict(input_data)
-    st.write(f'Predicted Cups of Coffee per Day: {prediction[0]:.2f}')
+    try:
+        input_data = np.array([[amount_prepaid, age, days_per_month, income]])
+        prediction = model.predict(input_data)
+        st.success(f'Predicted Cups of Coffee per Day: {prediction[0]:.2f}')
+    except Exception as e:
+        st.error(f"Prediction failed: {e}")
